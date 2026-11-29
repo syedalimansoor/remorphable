@@ -60,6 +60,7 @@ export function BuilderHeader({
             <input
               id="conlang-builder-name"
               autoFocus
+              maxLength={20}
               value={nameDraft}
               onChange={(event) => onNameDraftChange(event.target.value)}
               className="w-28 rounded bg-blue-700 px-2 py-1 text-xs text-blue-100 outline-none focus:ring-2 focus:ring-yellow-500"

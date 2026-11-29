@@ -43,6 +43,7 @@ export function SetConlangName() {
           placeholder="Doodleflorp..."
           className="w-full bg-background-100 p-3 rounded-md text-center outline-none outline-transparent transition-shadow ring-teal-100 focus:ring-3 selection:bg-teal-500"
           value={conlangName}
+          maxLength={20}
           onChange={(e) => $conlangName.set(e.target.value)}
         />
         <Button
