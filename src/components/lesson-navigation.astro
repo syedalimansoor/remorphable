@@ -1,7 +1,11 @@
 ---
-import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
-import { Button } from "./button";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ConfettiIcon,
+} from "@phosphor-icons/react";
 import { withBase } from "../utils/url";
+import { Button } from "./button";
 
 const {
   previousPath,
@@ -30,21 +34,24 @@ const {
     </Button>
   </a>
 
-  {
-    !hideNext && (
-      <a
-        data-lesson-next
-        data-next-path={nextPath ? withBase(nextPath) : undefined}
-        aria-disabled="true"
-        tabindex="-1"
-      >
-        <Button disabled={Boolean(nextPath)}>
-          Next
-          <ArrowRightIcon weight="duotone" size={20} />
-        </Button>
-      </a>
-    )
-  }
+  {hideNext ? (
+    <Button type="button" data-hooray-button variant="gold">
+      <ConfettiIcon size={20} />
+      Hooray!
+    </Button>
+  ) : (
+    <a
+      data-lesson-next
+      data-next-path={nextPath ? withBase(nextPath) : undefined}
+      aria-disabled="true"
+      tabindex="-1"
+    >
+      <Button disabled={Boolean(nextPath)}>
+        Next
+        <ArrowRightIcon weight="duotone" size={20} />
+      </Button>
+    </a>
+  )}
 </nav>
 
 <script>
@@ -52,14 +59,14 @@ const {
   import { $progress } from "../stores/progress";
 
   function updateNextButtons() {
-    document.querySelectorAll<HTMLElement>("[data-lesson-navigation]").forEach(
-      (navigation) => {
+    document
+      .querySelectorAll<HTMLElement>("[data-lesson-navigation]")
+      .forEach((navigation) => {
         const page = navigation.dataset.page;
         const requiredProgress = Number(navigation.dataset.progress);
         const hideNext = navigation.dataset.hideNext === "true";
-        const nextLink = navigation.querySelector<HTMLAnchorElement>(
-          "[data-lesson-next]",
-        );
+        const nextLink =
+          navigation.querySelector<HTMLAnchorElement>("[data-lesson-next]");
         if (!page) return;
         const complete = $progress.get()[page as Page] >= requiredProgress;
         navigation.hidden =
@@ -82,11 +89,34 @@ const {
         nextLink.tabIndex = enabled ? 0 : -1;
         const button = nextLink.querySelector("button");
         if (button) button.disabled = !enabled;
-      },
-    );
+      });
   }
 
   $progress.subscribe(updateNextButtons);
   document.addEventListener("astro:page-load", updateNextButtons);
   updateNextButtons();
+
+  document.addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const button = event.target.closest<HTMLButtonElement>(
+      "[data-hooray-button]",
+    );
+    if (!button) return;
+
+    const bounds = button.getBoundingClientRect();
+    const origin = {
+      x: (bounds.left + bounds.width / 2) / window.innerWidth,
+      y: (bounds.top + bounds.height / 2) / window.innerHeight,
+    };
+    const { default: confetti } = await import("canvas-confetti");
+
+    confetti({
+      particleCount: 100,
+      angle: Math.random() * 180,
+      spread: 55,
+      origin,
+      colors: ["#2563eb", "#14b8a6", "#eab308"],
+    });
+  });
 </script>

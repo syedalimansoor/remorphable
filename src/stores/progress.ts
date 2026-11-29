@@ -28,5 +28,6 @@ export const $progress = persistentMap<Record<Page, number>>(
 
 export const resetProgress = () => {
   clearPersistentMap("progress");
+  clearPersistentMap("conclusion-confetti-fired");
   $progress.set(initialProgress);
 };

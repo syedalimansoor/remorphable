@@ -109,3 +109,56 @@ import SectionLayout from "../layouts/section.astro";
     </Paragraph>
   </Article>
 </SectionLayout>
+
+<script>
+  import confetti from "canvas-confetti";
+  import { PAGES } from "../constants";
+  import { $progress } from "../stores/progress";
+
+  const confettiStorageKey = "conclusion-confetti-fired";
+
+  function fireFireworks() {
+    if (
+      !document.querySelector(
+        '[data-lesson-navigation][data-page="conclusion"]',
+      ) ||
+      $progress.get()[PAGES.suppletionAndLexemes] < 2 ||
+      localStorage.getItem(confettiStorageKey)
+    ) {
+      return;
+    }
+
+    localStorage.setItem(confettiStorageKey, "true");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const duration = 2500;
+    const end = Date.now() + duration;
+    const colors = ["#2563eb", "#14b8a6", "#eab308"];
+
+    function frame() {
+      const timeLeft = end - Date.now();
+      if (timeLeft <= 0) return;
+
+      confetti({
+        particleCount: Math.round(70 * (timeLeft / duration)),
+        spread: 360,
+        startVelocity: 30,
+        decay: 0.94,
+        gravity: 0.8,
+        ticks: 80,
+        origin: {
+          x: Math.random() * 0.8 + 0.1,
+          y: Math.random() * 0.6 + 0.1,
+        },
+        colors,
+      });
+
+      window.setTimeout(frame, 250);
+    }
+
+    frame();
+  }
+
+  document.addEventListener("astro:page-load", fireFireworks);
+</script>

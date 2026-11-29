@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 
-type Variant = "blue" | "teal";
+type Variant = "blue" | "teal" | "gold";
 type Size = "sm" | "md" | "lg" | "icon";
 
 type ButtonProps = {
@@ -23,6 +23,7 @@ export function Button({
         {
           "bg-blue-500 text-white": variant === "blue",
           "bg-teal-100 text-teal-500 ring-teal-500": variant === "teal",
+          "bg-yellow-500 text-yellow-900": variant === "gold",
         },
         {
           "py-1 px-2 text-sm rounded-sm": size === "sm",
