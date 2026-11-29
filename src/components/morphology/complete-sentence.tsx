@@ -18,7 +18,7 @@ export function CompleteSentence() {
   const inputValue = useStore($sentenceAnswer);
   const [submitted, setSubmitted] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
-  const isCorrect = inputValue.trim().toLowerCase().includes("splinch");
+  const isCorrect = inputValue.trim().toLowerCase() === "splinched";
 
   useEffect(() => {
     if (!submitted) return;
@@ -37,7 +37,7 @@ export function CompleteSentence() {
     <InteractiveBlock
       isCompleted={isCompleted}
       isCorrect={isCorrect}
-      feedbackMessage="Use the context: the burglar did something to the broken window. Enter a verb that fits the story."
+      feedbackMessage="The burglar did something in the past. Enter a verb that fits the story."
     >
       <p className="leading-loose">
         Last night, the clumsy burglar{" "}
