@@ -13,7 +13,7 @@ import { shuffle } from "../../utils/shuffle-array";
 import { InteractiveBlock } from "../interactive-block";
 
 const groups = {
-  be: ["am", "was", "were", "is", "being", "been"],
+  be: ["am", "was", "were", "been"],
   good: ["good", "best", "better"],
   mouse: ["mouse", "mice"],
 };
