@@ -1,41 +1,16 @@
 ---
 import { ListIcon } from "@phosphor-icons/react";
-import { PAGES } from "../constants";
+import { PAGE_UNLOCKS, PAGES } from "../constants";
 import { withBase } from "../utils/url";
 
 const { currentPath } = Astro.props;
 const sections = [
   { title: "Morphology", page: PAGES.morphology },
-  {
-    title: "Morphemes",
-    page: PAGES.morphemes,
-    unlockPage: PAGES.morphology,
-    unlockProgress: 2,
-  },
-  {
-    title: "Inflection and derivation",
-    page: PAGES.inflectionAndDerivation,
-    unlockPage: PAGES.morphemes,
-    unlockProgress: 2,
-  },
-  {
-    title: "Allomorphy",
-    page: PAGES.allomorphy,
-    unlockPage: PAGES.inflectionAndDerivation,
-    unlockProgress: 1,
-  },
-  {
-    title: "Suppletion and lexemes",
-    page: PAGES.suppletionAndLexemes,
-    unlockPage: PAGES.allomorphy,
-    unlockProgress: 2,
-  },
-  {
-    title: "Conclusion",
-    page: PAGES.conclusion,
-    unlockPage: PAGES.suppletionAndLexemes,
-    unlockProgress: 2,
-  },
+  { title: "Morphemes", page: PAGES.morphemes },
+  { title: "Inflection and derivation", page: PAGES.inflectionAndDerivation },
+  { title: "Allomorphy", page: PAGES.allomorphy },
+  { title: "Suppletion and lexemes", page: PAGES.suppletionAndLexemes },
+  { title: "Conclusion", page: PAGES.conclusion },
 ];
 ---
 
@@ -55,7 +30,8 @@ const sections = [
         {
           sections.map((section) => {
             const path = withBase(`/${section.page}`);
-            const unlocked = !section.unlockPage;
+            const unlock = PAGE_UNLOCKS[section.page];
+            const unlocked = !unlock;
             const isCurrent = currentPath === path;
 
             return (
@@ -67,8 +43,8 @@ const sections = [
                   tabindex={unlocked ? undefined : -1}
                   data-section-link
                   data-path={path}
-                  data-unlock-page={section.unlockPage}
-                  data-unlock-progress={section.unlockProgress}
+                  data-unlock-page={unlock?.page}
+                  data-unlock-progress={unlock?.progress}
                   class:list={[
                     "block rounded-sm px-3 py-2 text-sm",
                     isCurrent

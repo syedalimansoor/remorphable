@@ -7,11 +7,13 @@ import LessonNavigation from "../components/lesson-navigation.astro";
 import { ResetProgressButton } from "../components/reset-progress-button";
 import SectionSwitcher from "../components/section-switcher.astro";
 import { ToolLauncher } from "../components/tool-launcher";
-import type { Page } from "../constants";
+import { PAGE_UNLOCKS, PAGES, type Page } from "../constants";
 import BaseLayout from "../layouts/base.astro";
 import { withBase } from "../utils/url";
 
 const { title, previousPath, nextPath, position, page, progress } = Astro.props;
+const pagePaths = Object.values(PAGES);
+const currentPosition = Number(position);
 const pathname = Astro.url.pathname;
 const currentPath = pathname.replace(/\/$/, "");
 const currentPage = pathname
@@ -24,15 +26,55 @@ const currentPage = pathname
     <header class="flex gap-2">
       <HeaderLogoLink client:idle pathname={currentPage} />
 
-      <div
-        class="grow self-stretch grid grid-cols-[repeat(3,auto)] items-center justify-between px-3 bg-background-200 rounded-lg"
-      >
-        <span class="text-xs">{position} of 6</span>
+      <div class="grow self-stretch grid grid-cols-[repeat(3,auto)] items-center justify-between px-3 bg-background-200 rounded-lg">
+        <nav class="flex items-center gap-1 ml-1" aria-label="Page navigation">
+          {pagePaths.map((pagePath, index) => {
+            const pagePosition = index + 1;
+            const unlock = PAGE_UNLOCKS[pagePath];
+            const path = withBase(`/${pagePath}`);
+            return (
+              <a
+                href={!unlock ? path : undefined}
+                aria-label={`Go to ${pagePath.replaceAll("-", " ")}`}
+                aria-current={
+                  pagePosition === currentPosition ? "page" : undefined
+                }
+                aria-disabled={unlock ? "true" : undefined}
+                tabindex={unlock ? -1 : undefined}
+                data-page-indicator
+                data-path={path}
+                data-unlock-page={unlock?.page}
+                data-unlock-progress={unlock?.progress}
+                class:list={[
+                  "flex size-3 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-teal-500",
+                  unlock ? "cursor-not-allowed" : "cursor-pointer",
+                ]}
+              >
+                <span
+                  aria-hidden="true"
+                  data-page-dot
+                  class:list={[
+                    "size-2.5 rounded-full relative after:absolute after:-inset-2",
+                    pagePosition < currentPosition && "bg-foreground-200",
+                    pagePosition === currentPosition && "bg-teal-500",
+                    pagePosition === currentPosition + 1 &&
+                      "border border-foreground-200",
+                    pagePosition > currentPosition &&
+                      "border border-foreground-200",
+                    unlock && "opacity-50",
+                  ]}
+                />
+              </a>
+            );
+          })}
+        </nav>
         <div class="relative flex items-center justify-self-center gap-1">
           <h1 class="font-display text-blue-500 text-sm">{title}</h1>
           <SectionSwitcher currentPath={currentPath} />
         </div>
-        <div><ResetProgressButton client:idle /></div>
+        <div>
+          <ResetProgressButton client:idle />
+        </div>
       </div>
 
       <LessonNavigation
@@ -45,9 +87,7 @@ const currentPage = pathname
 
     <div class="relative flex min-h-0 grow flex-col gap-2 items-stretch md:flex-row">
       <ConceptBank client:load />
-      <div
-        class="relative min-w-0 min-h-0 grow flex flex-col gap-2 md:flex-row"
-      >
+      <div class="relative min-w-0 min-h-0 grow flex flex-col gap-2 md:flex-row">
         <slot />
         <ToolLauncher client:load transition:persist />
         <ConlangBuilder client:load transition:persist />
@@ -56,3 +96,42 @@ const currentPage = pathname
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  import type { Page } from "../constants";
+  import { $progress } from "../stores/progress";
+
+  function updatePageIndicators() {
+    document
+      .querySelectorAll<HTMLAnchorElement>("[data-page-indicator]")
+      .forEach((link) => {
+        const path = link.dataset.path;
+        const unlockPage = link.dataset.unlockPage as Page | undefined;
+        const requiredProgress = Number(link.dataset.unlockProgress);
+        const enabled =
+          (!unlockPage || $progress.get()[unlockPage] >= requiredProgress) &&
+          Boolean(path);
+        const dot = link.querySelector<HTMLElement>("[data-page-dot]");
+
+        if (enabled && path) {
+          link.href = path;
+          link.removeAttribute("aria-disabled");
+          link.removeAttribute("tabindex");
+          link.classList.remove("cursor-not-allowed");
+          link.classList.add("cursor-pointer");
+          dot?.classList.remove("opacity-50");
+        } else {
+          link.removeAttribute("href");
+          link.setAttribute("aria-disabled", "true");
+          link.tabIndex = -1;
+          link.classList.add("cursor-not-allowed");
+          link.classList.remove("cursor-pointer");
+          dot?.classList.add("opacity-50");
+        }
+      });
+  }
+
+  $progress.subscribe(updatePageIndicators);
+  document.addEventListener("astro:page-load", updatePageIndicators);
+  updatePageIndicators();
+</script>
