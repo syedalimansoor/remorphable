@@ -1,13 +1,22 @@
 import { persistentMap } from "@nanostores/persistent";
 import { useStore } from "@nanostores/react";
+import { SpeakerHighIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { useEffect, useState } from "react";
+import busesAudio from "../../assets/audio/pronunciation_en_buses.mp3?url";
+import catsAudio from "../../assets/audio/pronunciation_en_cats.mp3?url";
+import dogsAudio from "../../assets/audio/pronunciation_en_dogs.mp3?url";
 import { PAGES } from "../../constants";
 import { $progress } from "../../stores/progress";
 import { clearPersistentMap } from "../../stores/reset-persistent";
 import { InteractiveBlock } from "../interactive-block";
 
 const answers = { cats: "/s/", dogs: "/z/", buses: "/ɪz/" };
+const pronunciations: Record<string, string> = {
+  cats: catsAudio,
+  dogs: dogsAudio,
+  buses: busesAudio,
+};
 const descriptions = {
   "/s/": "as in “snake”",
   "/z/": "as in “zoo”",
@@ -55,7 +64,18 @@ export function PluralSounds() {
       <div className="space-y-4">
         {Object.entries(answers).map(([word]) => (
           <fieldset key={word}>
-            <legend className="mb-2 font-bold text-teal-500">{word}</legend>
+            <legend className="mb-2 flex items-center gap-2 font-bold text-teal-500">
+              <span>{word}</span>
+              <button
+                type="button"
+                aria-label={`Play pronunciation of ${word}`}
+                title={`Play ${word}`}
+                className="inline-flex text-foreground-200 hover:text-teal-500 transition-colors cursor-pointer relative before:absolute before:-inset-1"
+                onClick={() => void new Audio(pronunciations[word]).play()}
+              >
+                <SpeakerHighIcon size={12} weight="fill" />
+              </button>
+            </legend>
             <div className="space-y-2">
               {Object.entries(descriptions).map(([sound, description]) => {
                 const isSelected = isHydrated && values[word] === sound;
