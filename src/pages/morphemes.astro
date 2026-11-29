@@ -6,6 +6,7 @@ import { EnableEnglishToolkitButton } from "../components/english-toolkit/enable
 import Heading from "../components/heading.astro";
 import { ClassifyFreeAndBoundMorphemes } from "../components/morphemes/classify-free-and-bound-morphemes";
 import { SeparateUnbreakable } from "../components/morphemes/separate-unbreakable";
+import { VisualizeUnbreakable } from "../components/morphemes/visualize-unbreakable";
 import Paragraph from "../components/paragraph.astro";
 import { Popup } from "../components/popup";
 import UnlockBanner from "../components/unlock-banner.astro";
@@ -98,15 +99,12 @@ import SectionLayout from "../layouts/section.astro";
         <b>affixes</b> that attach to the base to modify its meaning.
       </Paragraph>
       <Paragraph>
-        In the “unbreakable” example, the morpheme “break” is a base, whereas
-        “un-” and “-able” are affixes.
-      </Paragraph>
-      <Paragraph>
         Affixes can be further categorized into <b>prefixes</b> and
         <b>suffixes</b>, where prefixes always attach to the start of the base,
         while suffixes always attach to the end. In our example, “un-” is a
         prefix, and “-able” is an affix.
       </Paragraph>
+      <VisualizeUnbreakable client:idle />
       <Banner>
         <p>
           Awesome! You now have a basic understanding of the very core concepts
