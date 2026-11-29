@@ -8,6 +8,7 @@ type WordPickerProps = {
   onQueryChange: (query: string) => void;
   selectedWord: EnglishWord | null;
   onSelectWord: (word: EnglishWord) => void;
+  highlightedPage?: "allomorphy" | "suppletion";
 };
 
 export function WordPicker({
@@ -16,6 +17,7 @@ export function WordPicker({
   onQueryChange,
   selectedWord,
   onSelectWord,
+  highlightedPage,
 }: WordPickerProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -37,22 +39,43 @@ export function WordPicker({
       </label>
 
       <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain flex flex-wrap content-start gap-2 scrollbar-track-background-700 scrollbar-thumb-foreground-400">
-        {words.map((word) => (
-          <button
-            type="button"
-            key={word.spelling}
-            onClick={() => onSelectWord(word)}
-            aria-pressed={selectedWord?.spelling === word.spelling}
-            className={cn(
-              "rounded-md px-2.5 py-1.5 text-sm transition-colors cursor-pointer",
-              selectedWord?.spelling === word.spelling
-                ? "bg-yellow-500 text-yellow-900"
-                : "bg-background-600 text-foreground-100 hover:bg-background-800",
-            )}
-          >
-            {word.spelling}
-          </button>
-        ))}
+        {words.map((word) => {
+          const hasRelevantMorpheme = word.morphemes.some((morpheme) =>
+            highlightedPage === "allomorphy"
+              ? Boolean(morpheme.allomorphs?.length)
+              : highlightedPage === "suppletion"
+                ? Boolean(
+                    morpheme.lexeme?.members.some(
+                      (member) => member.spelling !== morpheme.spelling,
+                    ),
+                  )
+                : false,
+          );
+          console.log(hasRelevantMorpheme);
+
+          return (
+            <button
+              type="button"
+              key={word.spelling}
+              onClick={() => onSelectWord(word)}
+              aria-pressed={selectedWord?.spelling === word.spelling}
+              className={cn(
+                "relative rounded-md px-2.5 py-1.5 text-sm transition-colors cursor-pointer",
+                selectedWord?.spelling === word.spelling
+                  ? "bg-yellow-500 text-yellow-900"
+                  : "bg-background-600 text-foreground-100 hover:bg-background-800",
+              )}
+            >
+              {hasRelevantMorpheme && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-yellow-500"
+                />
+              )}
+              {word.spelling}
+            </button>
+          );
+        })}
         {words.length === 0 && (
           <p className="text-sm text-foreground-200">
             No matching words. Try another search.

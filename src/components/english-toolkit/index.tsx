@@ -1,6 +1,7 @@
 import { useStore } from "@nanostores/react";
 import { ArrowLineRightIcon, ArrowsLeftRightIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
+import { PAGES } from "../../constants";
 import { englishWords, type EnglishWord } from "../../data/english-words";
 import {
   $activeTool,
@@ -9,6 +10,7 @@ import {
   showConlangBuilder,
 } from "../../stores/conlang-builder";
 import { $englishToolkitEnabled } from "../../stores/english-toolkit";
+import { withBase } from "../../utils/url";
 import { WordDetails } from "./word-details";
 import { WordPicker } from "./word-picker";
 
@@ -19,8 +21,24 @@ export function EnglishToolkit() {
   const [hasMounted, setHasMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedWord, setSelectedWord] = useState<EnglishWord | null>(null);
+  const [currentPage, setCurrentPage] = useState("");
 
-  useEffect(() => setHasMounted(true), []);
+  useEffect(() => {
+    setHasMounted(true);
+
+    const updateCurrentPage = () => {
+      setCurrentPage(
+        window.location.pathname
+          .slice(withBase("/").length)
+          .replace(/\/$/, ""),
+      );
+    };
+
+    updateCurrentPage();
+    document.addEventListener("astro:page-load", updateCurrentPage);
+    return () =>
+      document.removeEventListener("astro:page-load", updateCurrentPage);
+  }, []);
 
   const filteredWords = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -79,6 +97,13 @@ export function EnglishToolkit() {
           onQueryChange={setQuery}
           selectedWord={selectedWord}
           onSelectWord={setSelectedWord}
+          highlightedPage={
+            currentPage === PAGES.allomorphy
+              ? "allomorphy"
+              : currentPage === PAGES.suppletionAndLexemes
+                ? "suppletion"
+                : undefined
+          }
         />
       </div>
     </aside>
