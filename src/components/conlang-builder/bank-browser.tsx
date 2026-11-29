@@ -19,6 +19,7 @@ export function BankBrowser({
   selectedWordMorphemes,
   onQueryChange,
   onCreateWord,
+  onEditWord,
   onSelectWord,
   onDeleteWord,
   onDismissSuccess,
@@ -30,6 +31,7 @@ export function BankBrowser({
   selectedWordMorphemes: ConlangMorpheme[];
   onQueryChange: (value: string) => void;
   onCreateWord: () => void;
+  onEditWord: (wordId: string) => void;
   onSelectWord: (wordId: string) => void;
   onDeleteWord: (wordId: string) => void;
   onDismissSuccess: () => void;
@@ -118,6 +120,7 @@ export function BankBrowser({
             word={selectedWord.word}
             spelling={selectedWord.spelling}
             morphemes={selectedWordMorphemes}
+            onEdit={() => onEditWord(selectedWord.word.id)}
             onDelete={() => onDeleteWord(selectedWord.word.id)}
           />
         )}

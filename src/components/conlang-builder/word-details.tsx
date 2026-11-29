@@ -1,4 +1,4 @@
-import { TrashIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { useState } from "react";
 import type {
@@ -10,11 +10,13 @@ export function WordDetails({
   word,
   spelling,
   morphemes,
+  onEdit,
   onDelete,
 }: {
   word: ConlangWord;
   spelling: string;
   morphemes: ConlangMorpheme[];
+  onEdit: () => void;
   onDelete: () => void;
 }) {
   const [selectedMorphemeId, setSelectedMorphemeId] = useState(
@@ -42,15 +44,26 @@ export function WordDetails({
             {word.definition}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Delete ${spelling}`}
-          title="Delete word"
-          className="shrink-0 cursor-pointer rounded p-2 text-blue-300 transition-colors hover:bg-blue-700 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500"
-        >
-          <TrashIcon size={18} />
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Edit ${spelling}`}
+            title="Edit word"
+            className="cursor-pointer rounded p-2 text-blue-300 transition-colors hover:bg-blue-700 hover:text-yellow-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500"
+          >
+            <PencilSimpleIcon size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Delete ${spelling}`}
+            title="Delete word"
+            className="cursor-pointer rounded p-2 text-blue-300 transition-colors hover:bg-blue-700 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500"
+          >
+            <TrashIcon size={18} />
+          </button>
+        </div>
       </div>
 
       <div className="mt-4 rounded-lg bg-blue-700 p-3">

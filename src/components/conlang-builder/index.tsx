@@ -6,6 +6,7 @@ import {
   $conlangData,
   hideActiveTool,
   type ConlangMorpheme,
+  type ConlangWord,
 } from "../../stores/conlang-builder";
 import { $conlangName } from "../../stores/conlang-name";
 import { $englishToolkitEnabled } from "../../stores/english-toolkit";
@@ -187,6 +188,7 @@ export function ConlangBuilder() {
   const [validationMessage, setValidationMessage] = useState("");
   const [query, setQuery] = useState("");
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
+  const [editingWordId, setEditingWordId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(conlangName);
@@ -233,7 +235,8 @@ export function ConlangBuilder() {
     return (
       normalizedCandidate.length > 0 &&
       wordEntries.some(
-        ({ spelling: existingSpelling }) =>
+        ({ word, spelling: existingSpelling }) =>
+          word.id !== editingWordId &&
           existingSpelling.normalize("NFC").toLowerCase() ===
           normalizedCandidate,
       )
@@ -281,6 +284,7 @@ export function ConlangBuilder() {
 
   const createAnotherWord = () => {
     resetCreation();
+    setEditingWordId(null);
     setSelectedWordId(null);
     setSuccessMessage("");
     setWordMode("create");
@@ -288,7 +292,47 @@ export function ConlangBuilder() {
 
   const cancelCreation = () => {
     resetCreation();
+    setEditingWordId(null);
     setWordMode("browse");
+  };
+
+  const editWord = (wordId: string) => {
+    const entry = wordEntries.find(({ word }) => word.id === wordId);
+    if (!entry) return;
+
+    const morphemes = entry.word.morphemeIds
+      .map((id) => data.morphemes.find((morpheme) => morpheme.id === id))
+      .filter(
+        (morpheme): morpheme is ConlangMorpheme => morpheme !== undefined,
+      );
+    const nextBoundaries: number[] = [];
+    let letterCount = 0;
+    morphemes.slice(0, -1).forEach((morpheme) => {
+      letterCount += Array.from(morpheme.spelling).length;
+      nextBoundaries.push(letterCount - 1);
+    });
+
+    setEditingWordId(wordId);
+    setStep("define");
+    setSpelling(entry.spelling);
+    setDefinition(entry.word.definition);
+    setPartOfSpeech(entry.word.partOfSpeech);
+    setBoundaries(nextBoundaries);
+    setSelectedMorpheme(morphemes[0]?.spelling ?? "");
+    setMorphemeDrafts(
+      Object.fromEntries(
+        morphemes.map((morpheme) => [
+          morpheme.spelling,
+          {
+            category: morpheme.category,
+            definition: morpheme.definition,
+          },
+        ]),
+      ),
+    );
+    setValidationMessage("");
+    setSuccessMessage("");
+    setWordMode("create");
   };
 
   const deleteWord = (wordId: string) => {
@@ -324,7 +368,17 @@ export function ConlangBuilder() {
       return;
     }
 
-    for (const existingWord of data.words) {
+    const nextWord: ConlangWord = {
+      id: editingWordId ?? crypto.randomUUID(),
+      definition: definition.trim(),
+      partOfSpeech,
+      morphemeIds,
+    };
+    const nextWords = editingWordId
+      ? data.words.map((word) => (word.id === editingWordId ? nextWord : word))
+      : [...data.words, nextWord];
+
+    for (const existingWord of nextWords) {
       const existingCategories = existingWord.morphemeIds
         .map((id) => nextMorphemes.find((morpheme) => morpheme.id === id))
         .filter(
@@ -339,23 +393,18 @@ export function ConlangBuilder() {
     }
 
     $conlangData.set({
-      words: [
-        ...data.words,
-        {
-          id: crypto.randomUUID(),
-          definition: definition.trim(),
-          partOfSpeech,
-          morphemeIds,
-        },
-      ],
+      words: nextWords,
       morphemes: nextMorphemes,
     });
-    setSelectedWordId(null);
+    setSelectedWordId(editingWordId);
     setSuccessMessage(
-      data.morphemes.length === 0
-        ? "Awesome! You created your first word."
-        : "",
+      editingWordId
+        ? "Word updated."
+        : data.morphemes.length === 0
+          ? "Awesome! You created your first word."
+          : "",
     );
+    setEditingWordId(null);
     setQuery("");
     setWordMode("browse");
     resetCreation();
@@ -472,6 +521,7 @@ export function ConlangBuilder() {
               key={step}
               step={step}
               firstWord={data.morphemes.length === 0}
+              isEditing={editingWordId !== null}
               spelling={spelling}
               definition={definition}
               partOfSpeech={partOfSpeech}
@@ -563,6 +613,7 @@ export function ConlangBuilder() {
               setSelectedWordId(null);
             }}
             onCreateWord={createAnotherWord}
+            onEditWord={editWord}
             onSelectWord={setSelectedWordId}
             onDeleteWord={deleteWord}
             onDismissSuccess={() => setSuccessMessage("")}

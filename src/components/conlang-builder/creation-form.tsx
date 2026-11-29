@@ -16,6 +16,7 @@ import {
 type CreationFormProps = {
   step: CreationStep;
   firstWord: boolean;
+  isEditing: boolean;
   spelling: string;
   definition: string;
   partOfSpeech: PartOfSpeech;
@@ -47,6 +48,7 @@ const categories: MorphemeCategory[] = ["prefix", "base", "suffix"];
 export function CreationForm({
   step,
   firstWord,
+  isEditing,
   spelling,
   definition,
   partOfSpeech,
@@ -89,6 +91,8 @@ export function CreationForm({
               <br />
               in this new, <i>imaginary</i> language.
             </>
+          ) : isEditing ? (
+            <>Update this word in your <i>imaginary</i> language.</>
           ) : (
             <>
               Let’s create another word for your
@@ -199,7 +203,7 @@ export function CreationForm({
               disabled={!spelling.trim() || !definition.trim()}
               className="cursor-pointer rounded bg-yellow-500 px-4 py-2 text-sm font-bold text-blue-700 transition-colors hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Create word
+              {isEditing ? "Continue" : "Create word"}
             </button>
           </div>
         </form>
@@ -286,7 +290,9 @@ export function CreationForm({
             className="cursor-pointer rounded bg-yellow-500 px-4 py-2 text-sm font-bold text-blue-700 transition-colors hover:bg-yellow-400"
           >
             {morphemeCount === 1
-              ? "My word only has one morpheme"
+              ? isEditing
+                ? "Save changes"
+                : "My word only has one morpheme"
               : `Create ${morphemeCount} morphemes`}
           </button>
         </div>
@@ -410,7 +416,7 @@ export function CreationForm({
           className="cursor-pointer rounded bg-yellow-500 px-4 py-2 text-sm font-bold text-blue-700 transition-colors hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-50"
           title="Enter definitions for all morphemes to continue"
         >
-          Complete
+          {isEditing ? "Save changes" : "Complete"}
         </button>
       </div>
     </div>
