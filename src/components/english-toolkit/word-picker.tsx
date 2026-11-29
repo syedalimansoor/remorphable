@@ -1,5 +1,6 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { useState } from "react";
 import type { EnglishWord } from "../../data/english-words";
 
 type WordPickerProps = {
@@ -19,6 +20,8 @@ export function WordPicker({
   onSelectWord,
   highlightedPage,
 }: WordPickerProps) {
+  const [clickedWords, setClickedWords] = useState<Set<string>>(() => new Set());
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <label className="relative mt-7 block shrink-0">
@@ -57,7 +60,14 @@ export function WordPicker({
             <button
               type="button"
               key={word.spelling}
-              onClick={() => onSelectWord(word)}
+              onClick={() => {
+                setClickedWords((previous) => {
+                  const next = new Set(previous);
+                  next.add(word.spelling);
+                  return next;
+                });
+                onSelectWord(word);
+              }}
               aria-pressed={selectedWord?.spelling === word.spelling}
               className={cn(
                 "relative rounded-md px-2.5 py-1.5 text-sm transition-colors cursor-pointer",
@@ -66,7 +76,7 @@ export function WordPicker({
                   : "bg-background-600 text-foreground-100 hover:bg-background-800",
               )}
             >
-              {hasRelevantMorpheme && (
+              {hasRelevantMorpheme && !clickedWords.has(word.spelling) && (
                 <span
                   aria-hidden="true"
                   className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-yellow-500"
