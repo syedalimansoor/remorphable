@@ -2,12 +2,13 @@
 import LogoWithWordmarkWhite from "../assets/logo-with-wordmark-white.svg";
 import { StartButton } from "../components/start-button";
 import BaseLayout from "../layouts/base.astro";
+import { withBase } from "../utils/url";
+
+const aboutPagePath = withBase("/about");
 ---
 
 <BaseLayout title="Remorphable">
-  <main
-    class="rounded-xl bg-blue-500 grid justify-center justify-items-center content-between p-8 text-center text-blue-300"
-  >
+  <main class="rounded-xl bg-blue-500 grid justify-center justify-items-center content-between p-8 text-center text-blue-300">
     <span></span>
     <div class="flex flex-col items-center">
       <LogoWithWordmarkWhite class="mb-5" />
@@ -16,6 +17,10 @@ import BaseLayout from "../layouts/base.astro";
       </p>
       <StartButton client:load />
     </div>
-    <span></span>
+    <span>
+      <a href={aboutPagePath} class="underline hover:text-white">
+        about
+      </a>
+    </span>
   </main>
 </BaseLayout>

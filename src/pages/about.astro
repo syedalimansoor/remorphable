@@ -1,0 +1,50 @@
+---
+import { ArrowLeftIcon } from "@phosphor-icons/react";
+import LogoWithWordmarkWhite from "../assets/logo-with-wordmark-white.svg";
+import BaseLayout from "../layouts/base.astro";
+import { withBase } from "../utils/url";
+---
+
+<BaseLayout title="Remorphable">
+  <main class="rounded-xl bg-blue-500 grid place-content-center p-8 text-blue-200">
+    <div class="max-w-prose [&>p]:mb-3 [&_a]:hover:text-white [&_a]:underline">
+      <LogoWithWordmarkWhite width="240" class="mb-8" />
+      <p>
+        Hello! I'm{" "}
+        <a href="https://www.linkedin.com/in/syed-ali-mansoor/" target="_blank">
+          Ali
+        </a>
+        , the creator of <b>Remorphable</b>.
+      </p>
+      <p>
+        Remorphable is an educational website about <b>morphology</b>, one of
+        the many fascinating branches of linguistics! It is structured as a
+        short course that takes you through the fundamental concepts of
+        morphology, laced with interactive demos and panels where you can{" "}
+        <i>visually</i> experiment with the concepts you learn.
+      </p>
+      <p>
+        I created this website for my capstone project for the{" "}
+        <a href="https://hdt.arts.hku.hk/" target="_blank">
+          BA in Humanities and Digital Technologies
+        </a>{" "}
+        programme at the University of Hong Kong. It is an attempt at a
+        synthesis of linguistics and computer science—two things I am gratefully
+        obsessed with.
+      </p>
+      <p>I hope you enjoy using the website and get to learn something new!</p>
+      <br />
+      <p>
+        <i>
+          If you would like to read more about how this website was created and
+          iteratively improved, you can read my capstone report{" "}
+          <a href="#">here (FIXME)</a>!
+        </i>
+      </p>
+      <br />
+      <a href={withBase("/")} class="flex gap-2 items-center">
+        <ArrowLeftIcon /> Go back
+      </a>
+    </div>
+  </main>
+</BaseLayout>
