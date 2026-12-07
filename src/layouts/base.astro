@@ -1,8 +1,10 @@
 ---
+import { DesktopIcon, LaptopIcon } from "@phosphor-icons/react";
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import { withBase } from "../utils/url";
+import LogoWithWordmarkWhite from "../assets/logo-with-wordmark-white.svg";
 import "../styles/theme.css";
+import { withBase } from "../utils/url";
 
 const { title } = Astro.props;
 ---
@@ -22,13 +24,39 @@ const { title } = Astro.props;
 
     <title>{title}</title>
   </head>
-  <body
-    class="font-body text-foreground-500 h-screen p-2 grid selection:bg-blue-500 selection:text-white"
-  >
+  <body class="font-body text-foreground-500 h-screen p-2 grid selection:bg-blue-500 selection:text-white">
     <div
       id="floating-ui-root"
       class="pointer-events-none fixed inset-0 z-50"
     ></div>
     <slot />
+    <div
+      class="mobile-screen-overlay fixed inset-0 z-[100] place-items-center bg-blue-500 p-8 text-center text-blue-300"
+      role="alert"
+      aria-labelledby="mobile-screen-message"
+    >
+      <div class="flex max-w-sm flex-col items-center">
+        <LogoWithWordmarkWhite class="mb-4 h-auto w-64 max-w-full" />
+        <p id="mobile-screen-message" class="text-md mb-2">
+          This content is best viewed on a larger screen.
+        </p>
+        <div class="flex gap-2">
+          <DesktopIcon weight="duotone" size={56} />
+          <LaptopIcon weight="duotone" size={56} />
+        </div>
+      </div>
+    </div>
   </body>
 </html>
+
+<style>
+  .mobile-screen-overlay {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .mobile-screen-overlay {
+      display: grid;
+    }
+  }
+</style>
