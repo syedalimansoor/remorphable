@@ -4,7 +4,7 @@ This project is an educational website for linguistics students and those intere
 
 The website was created for the capstone requirement of the Bachelor of Arts in Humanities and Digital Technologies programme at the University of Hong Kong. It spans across the fields of linguistics, web development, and user experience design. The project was developed by Syed Ali Mansoor under the supervision of Dr. Edwin Ko.
 
-The website is live at [syedalimansoor.github.io/remorphable](https://syedalimansoor.github.io/remorphable). To read more about the project, please see the [capstone report](#).
+The website is live at [syedalimansoor.github.io/remorphable](https://syedalimansoor.github.io/remorphable). To read more about the project, please see the [capstone report](https://drive.google.com/file/d/1Mei2-qSekZajyOtCSPh92nIJdyWqxFo5/view?usp=sharing).
 
 ## Project structure
 
